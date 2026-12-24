@@ -194,12 +194,17 @@ class Access(unittest.TestCase):
         for bad in [
             dict(email="user@rvce.edu.in.fake"),
             dict(email="user@gmail.com"),
+            dict(email="user@students.rvce.edu.in"),
+            dict(hd=None),
             dict(email_verified=False),
             dict(hd="other.edu"),
         ]:
-            self.assertEqual(
-                sign(c, name, **bad).headers["location"], "/?status=domain"
-            )
+            for mode in ("login", "register"):
+                with self.subTest(mode=mode, identity=bad):
+                    self.assertEqual(
+                        sign(c, name, mode, **bad).headers["location"], "/?status=domain"
+                    )
+                    self.assertEqual(c.get("/api/board").status_code, 401)
         self.assertEqual(
             sign(c, name, "login").headers["location"], "/?status=register"
         )

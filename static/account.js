@@ -39,7 +39,7 @@
         : "Use your college Google account to open your reports and inbox.";
       el("action").textContent = register
         ? "Register with Google"
-        : "Log in with Google";
+        : "Sign in with Google";
     }
     choose(status === "register");
     el("login").onclick = () => choose(false);
