@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>FindBack · Campus lost &amp; found</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/app.css" />
+    <script defer src="/static/account.js"></script>
+  </head>
+  <body class="welcome">
+    <header>
+      <div class="logo"><img alt="" src="/static/mark.svg" />FindBack</div>
+      <span class="campus">RVCE campus</span>
+      <a
+        class="repo"
+        href="https://github.com/__REPO__"
+        target="_blank"
+        rel="noopener"
+        >GitHub ↗</a
+      >
+    </header>
+    <main class="access">
+      <section class="pitch">
+        <img src="/static/scout.svg" alt="Scout following a trail to a key" />
+        <h1>Lost <em>something?</em></h1>
+        <p>
+          Search campus reports, share what you found and arrange a safe return
+          with another RVCE student.
+        </p>
+      </section>
+      <section class="loginBox">
+        <div class="switch">
+          <button id="login" aria-pressed="true">Log in</button
+          ><button id="register" aria-pressed="false">Register</button>
+        </div>
+        <h2 id="heading">Welcome back</h2>
+        <p id="hint">
+          Use your college Google account to open your reports and inbox.
+        </p>
+        <button class="primary" id="continue">
+          <span class="g">G</span><span id="action">Log in with Google</span>
+        </button>
+        <div class="domain">
+          Only <strong>@rvce.edu.in</strong> accounts can join.
+        </div>
+        <p id="notice" role="alert"></p>
+      </section>
+    </main>
+    <div class="credit">
+      Created by <b>Praneel P</b> · RVCE CSE · 2nd Sem
+      <a href="mailto:purushothampraneel@gmail.com"
+        >purushothampraneel@gmail.com</a
+      >
+    </div>
+  </body>
+</html>

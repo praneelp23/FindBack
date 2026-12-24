@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>FindBack · Campus lost &amp; found</title>
+    <link rel="icon" href="/static/mark.svg" />
+    <link rel="stylesheet" href="/static/app.css" />
+    <script defer src="/static/account.js"></script>
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <button id="home" class="logo">
+        <img alt="" src="/static/mark.svg" />FindBack
+      </button>
+      <span class="campus">RVCE campus</span>
+      <nav>
+        <button id="new" hidden data-i="plus">New chat</button>
+        <button id="mine" data-i="file-text">
+          My reports<span class="dot" hidden></span>
+        </button>
+        <button id="inbox" data-i="inbox">
+          Inbox<span class="dot" hidden></span>
+        </button>
+        <button
+          id="help"
+          aria-label="How it works"
+          data-i="circle-help"
+        ></button>
+      </nav>
+    </header>
+    <div class="accountbar">
+      <span id="student">RVCE</span><button id="logout">Log out</button
+      ><a
+        class="repo"
+        href="https://github.com/__REPO__"
+        target="_blank"
+        rel="noopener"
+        >GitHub ↗</a
+      ><button id="star">☆ Star on GitHub</button>
+    </div>
+    <div id="notice" role="status"></div>
+    <main>
+      <div id="intro">
+        <img
+          alt="Scout, a beagle with an orange scarf, on the trail of a lost key"
+          id="scout"
+          src="/static/scout.svg"
+        />
+        <h1>Lost <em>something?</em></h1>
+        <p>
+          I’m Scout, your campus lost &amp; found assistant.<br />Tell me what
+          you lost or found, or send a photo.
+        </p>
+      </div>
+      <div id="flow" role="log" aria-live="polite"></div>
+      <section id="bottom">
+        <form id="compose">
+          <div id="attachment" hidden></div>
+          <textarea
+            rows="1"
+            placeholder="I lost my black headphones near the library…"
+            aria-label="Message Scout"
+            maxlength="350"
+            id="entry"
+          ></textarea>
+          <div class="row">
+            <button type="button" id="attach" data-i="camera">Add photo</button
+            ><span id="aiMode" hidden>Gemini</span>
+            <button
+              id="send"
+              aria-label="Send message"
+              disabled
+              data-i="arrow-up"
+            ></button>
+          </div>
+        </form>
+        <div class="privacy">
+          Gemini receives search messages, draft details and new search photos.
+          Keep personal details out.
+        </div>
+        <p id="tip" role="status">Connecting to the campus board…</p>
+        <div id="quick">
+          <button data-start="lost" data-i="search">I lost something</button>
+          <button data-start="found" data-i="hand-heart">
+            I found something
+          </button>
+          <button data-start="demo" data-i="scan-line">Try photo search</button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span data-i="lock-keyhole">Nothing is posted until you confirm.</span
+      ><button id="explain">How it works</button>
+    </footer>
+    <div class="credit">
+      Created by <b>Praneel P</b> · RVCE CSE · 2nd Sem
+      <a href="mailto:purushothampraneel@gmail.com"
+        >purushothampraneel@gmail.com</a
+      >
+    </div>
+    <input
+      hidden
+      type="file"
+      id="file"
+      accept="image/png,image/jpeg,image/webp"
+    />
+    <dialog>
+      <div class="row bar">
+        <button id="back" aria-label="Back" data-i="arrow-left"></button>
+        <h2></h2>
+        <button id="close" aria-label="Close" data-i="x"></button>
+      </div>
+      <div id="panel"></div>
+      <p id="error" role="alert"></p>
+    </dialog>
+  </body>
+</html>

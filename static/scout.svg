@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 190" fill="none" stroke="#26251f" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.6">
+<title>Scout the beagle tracks a set of lost keys</title>
+<defs>
+<g id="spark" stroke="#ef572a" stroke-width="3"><path d="M0-10Q0 0-8 0Q0 0 0 10Q0 0 8 0Q0 0 0-10" fill="#ffb391"/></g>
+<g id="grass" stroke-width="2.5"><path d="M0 0l-5-7M5 0l3-12M10 0l6-5"/></g>
+</defs>
+<path d="M542 131C469 187 444 106 486 103C532 100 473 193 368 154S219 192 140 154Q118 145 96 151" stroke="#a79883" stroke-width="2.4" stroke-dasharray="6 9"/>
+<use href="#grass" x="415" y="174"/><use href="#grass" x="104" y="95"/><use href="#grass" x="161" y="179"/>
+<use href="#spark" x="398" y="27"/><use href="#spark" x="150" y="45"/>
+<path d="M217 174q14 3 30 0m61-8h29m-98 11h12m-64-7h14M352 153h10" stroke-width="2.4"/>
+<!-- hind legs and raised tail -->
+<g fill="#fffdf5">
+<path d="M321 72C373 81 353 24 374 34C393 47 376 105 337 100Z"/>
+<path d="M370 66q7 4 12 2M366 70q8 5 13 5M367 74l9 5"/>
+<path d="M305 109Q300 145 319 151C298 173 270 144 278 116Z" fill="#24241f"/>
+<path d="M246 105Q236 155 211 152C192 143 182 158 196 165C222 175 251 163 266 129" fill="#24241f"/>
+<path d="M229 104Q259 63 307 62C338 58 350 74 353 94Q356 107 370 111L390 104C407 95 419 113 402 122L375 136Q357 140 324 114Q298 134 271 132Q271 151 254 165C237 177 223 162 240 153Q248 144 242 122Z"/>
+</g>
+<path d="M265 78C285 61 333 51 345 76C350 88 339 102 323 96C296 84 280 121 259 105Z" fill="#26251f"/>
+<path d="M239 157q7-1 7 8m151-59q8 1 8 11m-82-4q-6-8-4-14" stroke-width="2.5"/>
+<!-- fluttering bandana -->
+<path d="M247 79Q268 44 313 36L296 55L307 60Q287 59 256 92M253 80Q264 65 286 72L269 88L248 94" fill="#ff5f2b"/>
+<path d="M220 72L244 63Q267 91 264 139Q239 136 212 112Z" fill="#ff5f2b"/>
+<path d="M243 112l11 6m-14 0 11 6" stroke-width="2.6"/>
+<!-- head -->
+<path d="M177 87Q184 54 206 56L216 46L218 55Q244 50 251 72Q258 92 241 112Q228 129 195 136C168 141 143 125 145 105Q145 99 153 99Q171 102 177 87Z" fill="#fffdf5"/>
+<path d="M228 62C246 50 271 27 275 49C277 65 263 94 245 95Q232 95 227 75" fill="#26251f"/>
+<path d="M237 68q9-8 19-12" stroke="white" stroke-width="2.5"/>
+<path d="M180 84q8-22 21-14c13 9-2 35-17 29q-9-3-4-15" fill="#fc6a31" stroke="none"/>
+<ellipse cx="186" cy="88" rx="3.7" ry="6" fill="#26251f"/>
+<path d="M182 76q6-6 12-4M148 111q12 17 29 3m-2-3 4 5"/>
+<path d="M140 104Q129 89 150 95Q165 99 151 108Q144 113 140 104Z" fill="#26251f"/>
+<circle cx="142" cy="98.5" r="1.8" stroke="none" fill="#fff"/>
+<path d="M119 118l10-6m-6 16 12-10M394 71l32-6m-20 16 40-4M324 24l24-6" stroke-width="2.6"/>
+<g transform="translate(64 142) rotate(-21)">
+<ellipse rx="14" ry="14" fill="#fffdf5"/>
+<ellipse rx="9" ry="9" stroke-width="2.3"/>
+<path d="M9 8L32 24l-5 8-7-4 2-4-5-3-3 3-11-11Z" fill="#fffdf5" stroke-width="2.8"/>
+<path d="M-8 7L-24 10l-15 20 16 11L-6 22Z" fill="#ff6931"/>
+<circle cx="-15" cy="16" r="2" fill="#fff"/>
+</g>
+<path d="M31 125l-7-7m19-1-2-12M22 138l-11-1" stroke="#ef572a"/>
+</svg>
