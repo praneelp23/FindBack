@@ -229,35 +229,12 @@ class Access(unittest.TestCase):
         )
         self.assertEqual(sign(c, name, "login").headers["location"], "/")
 
-    @patch("accounts.star")
-    def test_star(self, star):
-        c = client()
-        with patch.dict(os.environ, {"GH_APP_ID": "fake", "GH_APP_SECRET": "fake"}):
-            url = c.post("/auth/start/star").json()["url"]
-        state = parse_qs(urlparse(url).query)["state"][0]
-        for _ in range(2):
-            c.get("/auth/github?code=code&state=" + state)
-        star.assert_called_once_with("code")
-
-    @patch("accounts.star")
-    def test_public_star_and_links(self, star):
-        c = TestClient(app, headers={"X-Findback": "1"})
-        with patch.dict(
-            os.environ,
-            {
-                "LINKEDIN_URL": "https://www.linkedin.com/in/example/",
-                "GH_APP_ID": "test",
-                "GH_APP_SECRET": "test",
-            },
-        ):
-            html = c.get("/").text
-            self.assertIn("linkedin.com/in/example/", html)
-            self.assertIn("/issues/new", html)
-            url = c.post("/auth/start/star").json()["url"]
-            state = parse_qs(urlparse(url).query)["state"][0]
-            c.get("/auth/github?code=test&state=" + state)
-            star.assert_called_once_with("test")
-            self.assertEqual(c.get("/api/board").status_code, 401)
+    def test_links(self):
+        c = TestClient(app)
+        html = c.get("/").text
+        self.assertIn("https://github.com/praneelp23/FindBack", html)
+        self.assertNotIn('id="star"', html)
+        self.assertIn("/issues/new", html)
 
     def test_registration_email_binding(self):
         c = TestClient(app, headers={"X-Findback": "1"})

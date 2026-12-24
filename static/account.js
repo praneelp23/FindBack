@@ -5,8 +5,6 @@
     domain: "Choose a verified @rvce.edu.in Google account.",
     register: "No account yet. Register with your RVCE email first.",
     retry: "Authorization was cancelled or expired. Please try again.",
-    star_failed: "GitHub did not confirm a star. Please try again.",
-    starred: "★ Thanks for starring FindBack!",
   };
   const status = new URLSearchParams(location.search).get("status");
   if (Object.hasOwn(notices, status)) {
@@ -33,10 +31,6 @@
       const data = await r.json();
       if (!r.ok) throw Error(data.detail || "Please try again.");
       if (path === "logout") localStorage.removeItem("fb-seen");
-      if (data.manual) {
-        location.assign(data.url);
-        return;
-      }
       location.assign(data.url || "/");
     } catch (e) {
       el("notice").textContent =
@@ -86,8 +80,6 @@
   } else {
     el("logout").onclick = () => go("logout", el("logout"));
   }
-  el("star").onclick = () => go("start/star", el("star"));
-  if (status === "starred") el("star").textContent = "★ Starred";
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) location.reload();
   });

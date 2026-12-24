@@ -14,8 +14,6 @@ if os.getenv("VERCEL") and not (
     root = Path(__file__).parent / "static"
     app.mount("/static", StaticFiles(directory=root), name="static")
 
-    accounts.install_stars(app)
-
     @app.get("/")
     def home():
         html = accounts.render_links((root / "login.html").read_text(encoding="utf8"))

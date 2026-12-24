@@ -144,7 +144,8 @@ function dots() {
 function paintMode() {
   const mode = $("#aiMode");
   mode.hidden = false;
-  mode.textContent = board.cloud ? "Gemini on" : "No AI key";
+  mode.textContent = board.cloud ? "Gemini on" : "Local search";
+  if (!board.cloud) $(".privacy").textContent = "Photo matching runs on this server. Keep personal details out of searches.";
   mode.dataset.on = String(board.cloud);
   $("#student").textContent = board.email;
 }

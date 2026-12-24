@@ -1,27 +1,72 @@
 # FindBack
 
-An independent campus lost-and-found project by **Praneel P · RVCE CSE · 2nd Sem**. Contact [purushothampraneel@gmail.com](mailto:purushothampraneel@gmail.com).
+[Open FindBack](https://findback-rvce.vercel.app/) · [Download the captioned demo (MP4)](https://github.com/praneelp23/FindBack/raw/refs/heads/main/docs/FindBack-demo.mp4) · [Report a bug](https://github.com/praneelp23/FindBack/issues/new)
 
-Scout turns a description or photo into an editable report. A student can check potential matches, exchange private messages after a claim is accepted and mark an item returned. Only confirmed reports become visible to other signed-in members. This is a student prototype.
+A student finds a pair of shoes near the library. The owner has a photo taken from another angle. **FindBack helps them find each other without posting a phone number or revealing the detail that proves ownership.**
 
-## Set up the server
+The live app requires a verified **@rvce.edu.in** Google Workspace account. Anyone can [view the walkthrough](docs/FindBack-demo.mp4) without signing in to FindBack. It uses fictional accounts, simulated Google sign-in and real local image matching. No Gemini requests or student records were used in the recording.
 
-1. Create a [Google OAuth web client](https://console.cloud.google.com/auth/clients). Add the exact redirect URI `http://127.0.0.1:8000/auth/google` for local testing and `https://YOUR-PRODUCTION-HOST/auth/google` for hosting. In testing mode add authorized RVCE test users. Google must return a verified address ending in @rvce.edu.in and the Workspace domain rvce.edu.in.
-2. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your server environment. Set APP_URL to the exact public HTTPS origin without a path when hosted. Keep all credentials out of source control.
-3. Set GEMINI_API_KEY from [Google AI Studio](https://aistudio.google.com/apikey). Gemini is automatically enabled when configured. GEMINI_MODEL optionally overrides model discovery. Google processes search messages, current draft details and newly attached search photos. Inbox messages are excluded. The prototype limits AI attempts to 30 per hour per process. Configure provider quotas before public use. If Google is unavailable the app warns you and uses local search.
-4. For direct stars create a [GitHub App](https://github.com/settings/apps/new) with **Account permissions → Starring → Read and write**. Set its callback to `https://YOUR-PRODUCTION-HOST/auth/github`. Disable webhooks. Set GH_APP_ID to the **client ID** and GH_APP_SECRET to its client secret. Users explicitly click Star and authorize GitHub. The server uses the user token once and does not save it. Without this configuration the button opens the repository for manual starring.
-5. On Vercel use FastAPI with Python 3.12. Connect a persistent PostgreSQL database such as Neon via Storage and set DATABASE_URL to its pooled TLS connection URI. Use a new database. Add the variables above to Production in Settings → Environment Variables and redeploy. The schema is initialized automatically. Without DATABASE_URL the Vercel entry point shows only a setup notice and login page.
+![Scout suggests a found report for orange running shoes based on a different photo, a similar description and the same area.](docs/match.png)
+
+## From search to return
+
+1. **Register** with your college email and verify it with the same Google account. Returning users can choose **Log in**.
+2. **Tell Scout** what you lost or found and where. Add a photo if available. Leave one identifying detail out of the description and photo.
+3. **Review possible matches.** If nothing fits, review the draft and confirm before publishing. Check **My reports** for leads later.
+4. **Check ownership privately.** The claimant answers a question about the item. The reporter reviews the answer in **Inbox** before opening a conversation.
+5. **Meet at a staffed campus desk.** After the handoff, mark the item returned to close the conversation and remove it from active search.
+
+## How matching works
+
+The browser sends searches to a Python FastAPI server. A DINOv2 model running through ONNX Runtime turns photos into vectors. The server compares their cosine similarity and considers text and location clues. A match is a lead. Only the people involved can verify ownership.
+
+With a Gemini key configured, Scout can interpret messages and photos to help prepare a structured draft. If Gemini is unavailable, local search remains available. The inbox checks for updates every seven seconds while visible.
 
 ## Run locally
 
-Install 64-bit Python 3.12, configure the Google environment variables above and run start-windows.bat or `sh start-mac-linux.sh`. You can also install requirements.txt in a virtual environment and run `python launch.py`. Open http://127.0.0.1:8000 and choose Register first. Local data defaults to data/board.sqlite3. Use a fresh database for this account-based version. Old anonymous reports cannot be linked automatically.
+Use 64-bit Python 3.12. Clone the repository and install dependencies.
 
-## Test the flow
+```sh
+git clone https://github.com/praneelp23/FindBack.git
+cd FindBack
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-Use two distinct RVCE accounts. Post a found report with samples/9.jpg. From the other account search with samples/13.jpg and send a fictional private detail. Check the first inbox, accept, arrange a safe handoff at a staffed desk and mark the report returned. Inboxes refresh every seven seconds while visible.
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` instead of the source command.
 
-The local DINOv2 model compares images. Results are clues, never proof of ownership. Keep ID cards, identifying marks and contact information out of searches. The server stores account email and Google subject, and issues revocable seven-day sessions. Reports and related messages expire after 30 days with periodic cleanup. Server operators can read messages. Before campus rollout add moderation, distributed quotas and a data deletion policy.
+Create a [Google OAuth web client](https://console.cloud.google.com/auth/clients) and register the exact redirect URI `http://127.0.0.1:8000/auth/google`. If the consent screen is in testing mode, add eligible test users. Set the following in the server environment before starting. Never commit credentials.
 
-Run `python -m pip install httpx==0.28.1` and `python -m unittest discover -s tests -p verify.py -v`. Tests use temporary SQLite by default and mock external accounts, stars and Gemini. Set TEST_DATABASE_URL only to a disposable PostgreSQL database. See [credits](CREDITS.md) for model and asset licenses.
+| Variable | Purpose |
+| --- | --- |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Required for registration and sign-in. The server checks the verified email and Google Workspace domain. |
+| `APP_URL` | Public origin without a trailing slash. Defaults locally to `http://127.0.0.1:8000`. |
+| `DATABASE_URL` or `FINDBACK_DB_DATABASE_URL` | Pooled PostgreSQL connection with TLS for Vercel. Locally, omit both to use SQLite at `data/board.sqlite3`. |
+| `GEMINI_API_KEY` | Optional [Google AI Studio key](https://aistudio.google.com/apikey) for Gemini assistance. |
+| `GEMINI_MODEL` | Optional model override. |
 
-Set LINKEDIN_URL to the creator’s full https://www.linkedin.com/in/ profile URL to display it beside Gmail and Report a bug. GitHub Stars work before or after campus login. If the GitHub App is unconfigured the Star button shows a manual repository link.
+Run `python launch.py` and open [the local app](http://127.0.0.1:8000). Press Enter at the key prompt for local search.
+
+## Deploy on Vercel
+
+Import the repository as a FastAPI project. Connect an empty PostgreSQL database such as Neon and set the production variables above. The app initializes its schema automatically. Register the production callback in Google Cloud, then redeploy after changing environment variables.
+
+For the current deployment, the origin is **https://findback-rvce.vercel.app** and the callback is `https://findback-rvce.vercel.app/auth/google`. Use your own host for a separate deployment.
+
+## Verify the workflow
+
+```sh
+python -m pip install httpx==0.28.1
+python -m unittest discover -s tests -p verify.py -v
+```
+
+Tests use temporary SQLite and mock external services. Only set `TEST_DATABASE_URL` to a disposable PostgreSQL database. To reproduce the demo on a test instance, post `samples/9.jpg` as found, search with `samples/13.jpg` from a second account, submit a private detail, accept the claim and complete the return.
+
+## Privacy and limitations
+
+- Keep ID cards, phone numbers and private proof out of searches. When enabled, Gemini receives search messages, draft details and new search photos.
+- The server stores account emails and Google identifiers. Sessions are revocable and last seven days. Reports and related messages expire after 30 days through periodic cleanup.
+- Server operators can read messages. This independent student prototype still needs moderation, distributed rate limits and a deletion policy before broader rollout.
+
+Built by **Praneel P** · [LinkedIn](https://www.linkedin.com/in/pranneell23/) · [Email](mailto:purushothampraneel@gmail.com) · [Model, photo and font credits](CREDITS.md)

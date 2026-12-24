@@ -848,10 +848,7 @@ button.full {
   overflow-wrap: anywhere;
   color: var(--muted);
 }
-#star {
-  background: #25251f;
-  color: white;
-}
+
 #logout {
   color: #af3713;
 }
@@ -939,9 +936,7 @@ button.full {
   fill: currentColor;
   stroke: none;
 }
-#star:hover {
-  background: #443e30;
-}
+
 .contacts {
   display: flex;
   flex-wrap: wrap;
@@ -960,10 +955,7 @@ button.full {
   .welcome header {
     gap: 10px;
   }
-  .welcome #star {
-    padding: 8px 10px;
-  }
-  .welcome .repo {
+  .welcome .welcome .repo {
     font-size: 13px;
   }
 }
@@ -981,4 +973,18 @@ button.full {
   margin: 6px 0 16px;
   font-size: 16px;
   font-weight: 400;
+}
+
+.repo {
+  width: 42px;
+  height: 42px;
+  justify-content: center;
+  border-radius: 50%;
+}
+.repo:hover {
+  background: #eeeae2;
+}
+.gh {
+  width: 24px;
+  height: 24px;
 }

@@ -76,73 +76,11 @@ def google(code):
     return fetch("https://openidconnect.googleapis.com/v1/userinfo", token=token)
 
 
-def star(code):
-    token = fetch(
-        "https://github.com/login/oauth/access_token",
-        dict(
-            client_id=os.environ["GH_APP_ID"],
-            client_secret=os.environ["GH_APP_SECRET"],
-            code=code,
-            redirect_uri=ORIGIN + "/auth/github",
-        ),
-    )["access_token"]
-    fetch("https://api.github.com/user/starred/" + REPO, token=token, method="PUT")
-
-
 def back(status):
     return RedirectResponse("/?status=" + status, 303)
 
 
-def install_stars(app):
-    @app.post("/auth/start/star")
-    def start_star(request: WebRequest):
-        if request.headers.get("x-findback") != "1" or request.headers.get(
-            "sec-fetch-site", "same-origin"
-        ) not in ("same-origin", "none"):
-            return JSONResponse({"detail": "Refresh the page and try again."}, 403)
-        if not os.getenv("GH_APP_ID") or not os.getenv("GH_APP_SECRET"):
-            return {"manual": True, "url": "https://github.com/" + REPO}
-        state = secrets.token_urlsafe(32)
-        args = dict(
-            client_id=os.environ["GH_APP_ID"],
-            state=state,
-            redirect_uri=ORIGIN + "/auth/github",
-        )
-        res = JSONResponse(
-            {"url": "https://github.com/login/oauth/authorize?" + urlencode(args)}
-        )
-        res.set_cookie(
-            "fb_star",
-            digest(state),
-            max_age=600,
-            secure=ORIGIN.startswith("https:"),
-            httponly=True,
-            samesite="lax",
-        )
-        return res
-
-    @app.get("/auth/github")
-    def finish_star(request: WebRequest, state: str = "", code: str = ""):
-        status = "star_failed"
-        if (
-            code
-            and state
-            and secrets.compare_digest(
-                request.cookies.get("fb_star", ""), digest(state)
-            )
-        ):
-            try:
-                star(code)
-                status = "starred"
-            except (OSError, KeyError, ValueError, TypeError):
-                pass
-        res = back(status)
-        res.delete_cookie("fb_star")
-        return res
-
-
 def install(app, db):
-    install_stars(app)
 
     @app.post("/auth/start/{purpose}")
     def start(purpose: str, request: WebRequest):
