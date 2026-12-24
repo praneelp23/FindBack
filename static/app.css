@@ -967,3 +967,18 @@ button.full {
     font-size: 13px;
   }
 }
+#emailLabel {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+}
+#email {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbc9c0;
+  border-radius: 12px;
+  margin: 6px 0 16px;
+  font-size: 16px;
+  font-weight: 400;
+}

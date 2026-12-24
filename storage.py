@@ -4,7 +4,7 @@ import os, sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-url = os.getenv("DATABASE_URL")
+url = os.getenv("DATABASE_URL") or os.getenv("FINDBACK_DB_DATABASE_URL")
 if os.getenv("VERCEL") and not url:
     raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL database.")
 if url:

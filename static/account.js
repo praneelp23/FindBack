@@ -1,6 +1,7 @@
 (() => {
   const el = (id) => document.getElementById(id);
   const notices = {
+    mismatch: "Choose the Google account matching the email you entered.",
     domain: "Choose a verified @rvce.edu.in Google account.",
     register: "No account yet. Register with your RVCE email first.",
     retry: "Authorization was cancelled or expired. Please try again.",
@@ -22,21 +23,18 @@
       const r = await fetch("/auth/" + path, {
         method: "POST",
         signal: controller.signal,
-        headers: { "X-Findback": "1" },
+        headers: {
+          "X-Findback": "1",
+          ...(path === "start/register"
+            ? { "X-Campus-Email": el("email").value.trim() }
+            : {}),
+        },
       });
       const data = await r.json();
       if (!r.ok) throw Error(data.detail || "Please try again.");
       if (path === "logout") localStorage.removeItem("fb-seen");
       if (data.manual) {
-        const a = document.createElement("a");
-        a.href = data.url;
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.textContent = "Open FindBack on GitHub ↗";
-        el("notice").replaceChildren(
-          "Direct stars need GitHub authorization. Click Star on the repository page. ",
-          a,
-        );
+        location.assign(data.url);
         return;
       }
       location.assign(data.url || "/");
@@ -54,23 +52,37 @@
   if (el("login")) {
     let mode;
     function choose(register) {
+      el("emailLabel").hidden = !register;
+      el("email").disabled = !register;
+      el("email").required = register;
       mode = register ? "register" : "login";
       el("login").setAttribute("aria-current", register ? "false" : "page");
       el("register").setAttribute("aria-current", register ? "page" : "false");
       el("heading").textContent = register ? "Join FindBack" : "Welcome back";
       el("hint").textContent = register
-        ? "Create your campus profile with your RVCE Google account. Your email stays private."
+        ? "Enter your college email, then verify it with the same Google account."
         : "Use your college Google account to open your reports and inbox.";
       el("action").textContent = register
-        ? "Register with Google"
+        ? "Verify email with Google"
         : "Sign in with Google";
     }
     choose(
       status === "register" ||
+        status === "mismatch" ||
         new URLSearchParams(location.search).get("mode") === "register",
     );
 
-    el("continue").onclick = () => go("start/" + mode, el("continue"));
+    el("accessForm").onsubmit = (e) => {
+      e.preventDefault();
+      if (
+        mode === "register" &&
+        !/^[a-z0-9._%+-]+@rvce\.edu\.in$/i.test(el("email").value.trim())
+      ) {
+        el("notice").textContent = "Enter your @rvce.edu.in email.";
+        return;
+      }
+      go("start/" + mode, el("continue"));
+    };
   } else {
     el("logout").onclick = () => go("logout", el("logout"));
   }

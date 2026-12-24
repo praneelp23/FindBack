@@ -25,7 +25,9 @@ create table if not exists challenges(token text primary key,device text,purpose
 
 
 def render_links(html):
-    profile = os.getenv("LINKEDIN_URL", "https://www.linkedin.com/in/pranneell23/").strip()
+    profile = os.getenv(
+        "LINKEDIN_URL", "https://www.linkedin.com/in/pranneell23/"
+    ).strip()
     link = ""
     if re.fullmatch(r"https://(?:www\.)?linkedin\.com/in/[a-zA-Z0-9_-]+/?", profile):
         link = f'<a href="{profile}" target="_blank" rel="noopener">LinkedIn ↗</a>'
@@ -146,6 +148,13 @@ def install(app, db):
     def start(purpose: str, request: WebRequest):
         if purpose not in ("login", "register"):
             return JSONResponse({}, 400)
+        email = request.headers.get("x-campus-email", "").strip().lower()
+        if purpose == "register":
+            if len(email) > 254 or not re.fullmatch(
+                r"[a-z0-9._%+-]+@rvce\.edu\.in", email
+            ):
+                return JSONResponse({"detail": "Enter your @rvce.edu.in email."}, 400)
+            purpose = "register:" + digest(email)
         key, secret = "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"
         if not os.getenv(key) or not os.getenv(secret):
             return JSONResponse(
@@ -171,6 +180,8 @@ def install(app, db):
             state=state,
             redirect_uri=ORIGIN + "/auth/google",
         )
+        if purpose.startswith("register:"):
+            args["login_hint"] = email
         base = "https://accounts.google.com/o/oauth2/v2/auth"
         args.update(
             response_type="code",
@@ -206,6 +217,10 @@ def install(app, db):
                 return back("domain")
         except (KeyError, OSError, ValueError, TypeError, AttributeError):
             return back("retry")
+        if purpose.startswith("register:"):
+            if purpose != "register:" + digest(email):
+                return back("mismatch")
+            purpose = "register"
         raw = secrets.token_hex(32)
         with db(True) as con:
             if purpose == "register":

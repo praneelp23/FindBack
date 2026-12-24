@@ -13,6 +13,7 @@ from uuid import uuid4
 
 # Use only a disposable database in integration tests.
 os.environ.pop("DATABASE_URL", None)
+os.environ.pop("FINDBACK_DB_DATABASE_URL", None)
 if os.getenv("TEST_DATABASE_URL"):
     os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
 from app import app
@@ -26,7 +27,9 @@ def sign(c, name, mode="register", **overrides):
     with patch.dict(
         os.environ, {"GOOGLE_CLIENT_ID": "test", "GOOGLE_CLIENT_SECRET": "test"}
     ):
-        link = c.post("/auth/start/" + mode).json()["url"]
+        link = c.post(
+            "/auth/start/" + mode, headers={"X-Campus-Email": name + "@rvce.edu.in"}
+        ).json()["url"]
     state = parse_qs(urlparse(link).query)["state"][0]
     identity = dict(
         email=name + "@rvce.edu.in", sub=name, hd="rvce.edu.in", email_verified=True
@@ -255,3 +258,18 @@ class Access(unittest.TestCase):
             c.get("/auth/github?code=test&state=" + state)
             star.assert_called_once_with("test")
             self.assertEqual(c.get("/api/board").status_code, 401)
+
+    def test_registration_email_binding(self):
+        c = TestClient(app, headers={"X-Findback": "1"})
+        c.get("/")
+        self.assertEqual(
+            c.post(
+                "/auth/start/register", headers={"X-Campus-Email": "test@gmail.com"}
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            sign(c, "first", email="second@rvce.edu.in").headers["location"],
+            "/?status=mismatch",
+        )
+        self.assertEqual(c.get("/api/board").status_code, 401)

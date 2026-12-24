@@ -34,7 +34,7 @@
         <h1>Lost <em>something?</em></h1>
         <p>
           Search campus reports, share what you found and arrange a safe return
-          with another RVCE student.
+          with another student.
         </p>
       </section>
       <section class="loginBox">
@@ -46,9 +46,19 @@
         <p id="hint">
           Use your college Google account to open your reports and inbox.
         </p>
-        <button class="primary" id="continue">
-          <span class="g">G</span><span id="action">Sign in with Google</span>
-        </button>
+        <form id="accessForm">
+          <label id="emailLabel" hidden
+            >College email<input
+              id="email"
+              type="email"
+              maxlength="254"
+              autocomplete="email"
+              placeholder="yourname@rvce.edu.in"
+          /></label>
+          <button type="submit" class="primary" id="continue">
+            <span class="g">G</span><span id="action">Sign in with Google</span>
+          </button>
+        </form>
         <div class="domain">
           Only <strong>@rvce.edu.in</strong> accounts can join.
         </div>
@@ -56,8 +66,9 @@
       </section>
     </main>
     <div class="credit">
-      Created by <b>Praneel P</b> · RVCE CSE · 2nd Sem
-      <div class="contacts"><!--linkedin-->
+      Created by <b>Praneel P</b>
+      <div class="contacts">
+        <!--linkedin-->
         <a href="mailto:purushothampraneel@gmail.com"
           >purushothampraneel@gmail.com</a
         >
