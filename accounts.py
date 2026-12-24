@@ -25,7 +25,7 @@ create table if not exists challenges(token text primary key,device text,purpose
 
 
 def render_links(html):
-    profile = os.getenv("LINKEDIN_URL", "").strip()
+    profile = os.getenv("LINKEDIN_URL", "https://www.linkedin.com/in/pranneell23/").strip()
     link = ""
     if re.fullmatch(r"https://(?:www\.)?linkedin\.com/in/[a-zA-Z0-9_-]+/?", profile):
         link = f'<a href="{profile}" target="_blank" rel="noopener">LinkedIn ↗</a>'
