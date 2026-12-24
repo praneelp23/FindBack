@@ -12,23 +12,28 @@ if os.getenv("VERCEL") and not os.getenv("DATABASE_URL"):
     root = Path(__file__).parent / "static"
     app.mount("/static", StaticFiles(directory=root), name="static")
 
+    accounts.install_stars(app)
+
     @app.get("/")
     def home():
-        html = (
-            (root / "login.html")
-            .read_text(encoding="utf8")
-            .replace("__REPO__", accounts.REPO)
-        )
+        html = accounts.render_links((root / "login.html").read_text(encoding="utf8"))
         return HTMLResponse(
             html.replace(
                 'role="alert"></p>',
-                'role="alert">Campus sign-in is awaiting server setup.</p>',
+                'role="alert">Campus access is paused until the host connects the database.</p>',
             ),
             headers={"Cache-Control": "no-store"},
         )
 
     @app.post("/auth/start/{purpose}")
     def pending(purpose: str):
-        return JSONResponse({"detail": "Campus sign-in is awaiting server setup."}, 503)
+        action = "Registration" if purpose == "register" else "Google sign-in"
+        return JSONResponse(
+            {
+                "detail": action
+                + " is unavailable. The host needs to connect the campus database and configure Google sign-in."
+            },
+            503,
+        )
 else:
     from campus import app as app

@@ -24,6 +24,14 @@ create table if not exists challenges(token text primary key,device text,purpose
 """
 
 
+def render_links(html):
+    profile = os.getenv("LINKEDIN_URL", "").strip()
+    link = ""
+    if re.fullmatch(r"https://(?:www\.)?linkedin\.com/in/[a-zA-Z0-9_-]+/?", profile):
+        link = f'<a href="{profile}" target="_blank" rel="noopener">LinkedIn ↗</a>'
+    return html.replace("__REPO__", REPO).replace("<!--linkedin-->", link)
+
+
 def digest(s):
     return hashlib.sha256(s.encode()).hexdigest()
 
@@ -83,22 +91,63 @@ def back(status):
     return RedirectResponse("/?status=" + status, 303)
 
 
+def install_stars(app):
+    @app.post("/auth/start/star")
+    def start_star(request: WebRequest):
+        if request.headers.get("x-findback") != "1" or request.headers.get(
+            "sec-fetch-site", "same-origin"
+        ) not in ("same-origin", "none"):
+            return JSONResponse({"detail": "Refresh the page and try again."}, 403)
+        if not os.getenv("GH_APP_ID") or not os.getenv("GH_APP_SECRET"):
+            return {"manual": True, "url": "https://github.com/" + REPO}
+        state = secrets.token_urlsafe(32)
+        args = dict(
+            client_id=os.environ["GH_APP_ID"],
+            state=state,
+            redirect_uri=ORIGIN + "/auth/github",
+        )
+        res = JSONResponse(
+            {"url": "https://github.com/login/oauth/authorize?" + urlencode(args)}
+        )
+        res.set_cookie(
+            "fb_star",
+            digest(state),
+            max_age=600,
+            secure=ORIGIN.startswith("https:"),
+            httponly=True,
+            samesite="lax",
+        )
+        return res
+
+    @app.get("/auth/github")
+    def finish_star(request: WebRequest, state: str = "", code: str = ""):
+        status = "star_failed"
+        if (
+            code
+            and state
+            and secrets.compare_digest(
+                request.cookies.get("fb_star", ""), digest(state)
+            )
+        ):
+            try:
+                star(code)
+                status = "starred"
+            except (OSError, KeyError, ValueError, TypeError):
+                pass
+        res = back(status)
+        res.delete_cookie("fb_star")
+        return res
+
+
 def install(app, db):
+    install_stars(app)
+
     @app.post("/auth/start/{purpose}")
     def start(purpose: str, request: WebRequest):
-        if purpose not in ("login", "register", "star"):
+        if purpose not in ("login", "register"):
             return JSONResponse({}, 400)
-        github = purpose == "star"
-        if github and not request.state.user:
-            return JSONResponse({"detail": "Sign in first."}, 401)
-        key, secret = (
-            ("GH_APP_ID", "GH_APP_SECRET")
-            if github
-            else ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET")
-        )
+        key, secret = "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"
         if not os.getenv(key) or not os.getenv(secret):
-            if github:
-                return {"url": "https://github.com/" + REPO}
             return JSONResponse(
                 {
                     "detail": "Google login needs setup. Ask the host to configure Google OAuth."
@@ -120,18 +169,15 @@ def install(app, db):
         args = dict(
             client_id=os.getenv(key),
             state=state,
-            redirect_uri=ORIGIN + ("/auth/github" if github else "/auth/google"),
+            redirect_uri=ORIGIN + "/auth/google",
         )
-        if github:
-            base = "https://github.com/login/oauth/authorize"
-        else:
-            base = "https://accounts.google.com/o/oauth2/v2/auth"
-            args.update(
-                response_type="code",
-                scope="openid email",
-                hd="rvce.edu.in",
-                prompt="select_account",
-            )
+        base = "https://accounts.google.com/o/oauth2/v2/auth"
+        args.update(
+            response_type="code",
+            scope="openid email",
+            hd="rvce.edu.in",
+            prompt="select_account",
+        )
         return {"url": base + "?" + urlencode(args)}
 
     @app.get("/auth/{provider}")
@@ -146,10 +192,7 @@ def install(app, db):
             return back("retry")
         purpose = challenge["purpose"]
         try:
-            if purpose == "star" and provider == "github" and request.state.user:
-                star(code)
-                return back("starred")
-            if purpose == "star" or provider != "google":
+            if provider != "google":
                 return back("retry")
             identity = google(code)
             email = identity["email"].lower()

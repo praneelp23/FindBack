@@ -23,3 +23,5 @@ Use two distinct RVCE accounts. Post a found report with samples/9.jpg. From the
 The local DINOv2 model compares images. Results are clues, never proof of ownership. Keep ID cards, identifying marks and contact information out of searches. The server stores account email and Google subject, and issues revocable seven-day sessions. Reports and related messages expire after 30 days with periodic cleanup. Server operators can read messages. Before campus rollout add moderation, distributed quotas and a data deletion policy.
 
 Run `python -m pip install httpx==0.28.1` and `python -m unittest discover -s tests -p verify.py -v`. Tests use temporary SQLite by default and mock external accounts, stars and Gemini. Set TEST_DATABASE_URL only to a disposable PostgreSQL database. See [credits](CREDITS.md) for model and asset licenses.
+
+Set LINKEDIN_URL to the creator’s full https://www.linkedin.com/in/ profile URL to display it beside Gmail and Report a bug. GitHub Stars work before or after campus login. If the GitHub App is unconfigured the Star button shows a manual repository link.

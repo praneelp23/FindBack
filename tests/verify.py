@@ -202,7 +202,8 @@ class Access(unittest.TestCase):
             for mode in ("login", "register"):
                 with self.subTest(mode=mode, identity=bad):
                     self.assertEqual(
-                        sign(c, name, mode, **bad).headers["location"], "/?status=domain"
+                        sign(c, name, mode, **bad).headers["location"],
+                        "/?status=domain",
                     )
                     self.assertEqual(c.get("/api/board").status_code, 401)
         self.assertEqual(
@@ -234,3 +235,23 @@ class Access(unittest.TestCase):
         for _ in range(2):
             c.get("/auth/github?code=code&state=" + state)
         star.assert_called_once_with("code")
+
+    @patch("accounts.star")
+    def test_public_star_and_links(self, star):
+        c = TestClient(app, headers={"X-Findback": "1"})
+        with patch.dict(
+            os.environ,
+            {
+                "LINKEDIN_URL": "https://www.linkedin.com/in/example/",
+                "GH_APP_ID": "test",
+                "GH_APP_SECRET": "test",
+            },
+        ):
+            html = c.get("/").text
+            self.assertIn("linkedin.com/in/example/", html)
+            self.assertIn("/issues/new", html)
+            url = c.post("/auth/start/star").json()["url"]
+            state = parse_qs(urlparse(url).query)["state"][0]
+            c.get("/auth/github?code=test&state=" + state)
+            star.assert_called_once_with("test")
+            self.assertEqual(c.get("/api/board").status_code, 401)

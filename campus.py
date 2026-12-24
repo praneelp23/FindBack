@@ -196,9 +196,7 @@ def home(request: Request):
 
     file = "index.html" if request.state.user else "login.html"
     return HTMLResponse(
-        (ROOT / "static" / file)
-        .read_text(encoding="utf8")
-        .replace("__REPO__", accounts.REPO)
+        accounts.render_links((ROOT / "static" / file).read_text(encoding="utf8"))
     )
 
 
