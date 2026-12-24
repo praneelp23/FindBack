@@ -7,8 +7,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, JSONResponse
 import accounts
 
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 if os.getenv("VERCEL") and not os.getenv("DATABASE_URL"):
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     root = Path(__file__).parent / "static"
     app.mount("/static", StaticFiles(directory=root), name="static")
 

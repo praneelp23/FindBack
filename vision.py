@@ -11,8 +11,29 @@ Image.MAX_IMAGE_PIXELS = 24_000_000
 cfg = ort.SessionOptions()
 cfg.intra_op_num_threads = 2
 cfg.inter_op_num_threads = 1
+
+
+def model_source():
+    local = Path(__file__).parent / "models/dino.onnx"
+    if local.is_file():
+        return str(local)
+    # Direct serverless uploads may omit the binary. Verify the pinned artifact before loading.
+    import hashlib
+    from urllib.request import urlopen
+
+    url = "https://raw.githubusercontent.com/praneelp23/FindBack/90d5222f8032c73b7af39179d4f0dfac04e5a408/models/dino.onnx"
+    with urlopen(url, timeout=18) as response:
+        data = response.read(26000000)
+    if (
+        hashlib.sha256(data).hexdigest()
+        != "3afdc8bc63b50558d6e5770f5b799bb82455c2311183a2de43803f343a29d917"
+    ):
+        raise RuntimeError("Unexpected DINOv2 weights")
+    return data
+
+
 model = ort.InferenceSession(
-    str(Path(__file__).parent / "models/dino.onnx"),
+    model_source(),
     cfg,
     providers=["CPUExecutionProvider"],
 )
